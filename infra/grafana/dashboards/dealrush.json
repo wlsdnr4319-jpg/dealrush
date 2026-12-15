@@ -215,8 +215,8 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "커넥션 대기 스레드",
-      "description": "HikariCP 에서 커넥션을 기다리는 스레드 수 (구간 최대)",
+      "title": "평균 커넥션 획득 대기",
+      "description": "HikariCP 에서 커넥션 하나를 얻기까지 기다린 평균 시간",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -233,15 +233,15 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(hikaricp_connections_pending)",
-          "legendFormat": "커넥션 대기 스레드",
+          "expr": "sum(rate(hikaricp_connections_acquire_seconds_sum[30s])) / (sum(rate(hikaricp_connections_acquire_seconds_count[30s])) > 0)",
+          "legendFormat": "평균 커넥션 획득 대기",
           "refId": "A",
           "range": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "s",
           "color": {
             "mode": "thresholds"
           },
@@ -254,22 +254,22 @@
               },
               {
                 "color": "orange",
-                "value": 1
+                "value": 0.05
               },
               {
                 "color": "red",
-                "value": 20
+                "value": 1
               }
             ]
           },
-          "decimals": 0
+          "decimals": 2
         },
         "overrides": []
       },
       "options": {
         "reduceOptions": {
           "calcs": [
-            "max"
+            "mean"
           ],
           "fields": "",
           "values": false
@@ -301,7 +301,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(k6_vus)",
+          "expr": "max((k6_vus and (time() - timestamp(k6_vus) < 15)))",
           "legendFormat": "가상 사용자 (k6 VU)",
           "refId": "A",
           "range": true
@@ -662,7 +662,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(hikaricp_connections_active)",
+          "expr": "max((hikaricp_connections_active and (time() - timestamp(hikaricp_connections_active) < 15)))",
           "legendFormat": "사용 중 (active)",
           "refId": "A",
           "range": true
@@ -672,7 +672,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(hikaricp_connections_idle)",
+          "expr": "max((hikaricp_connections_idle and (time() - timestamp(hikaricp_connections_idle) < 15)))",
           "legendFormat": "유휴 (idle)",
           "refId": "B",
           "range": true
@@ -682,7 +682,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(hikaricp_connections_pending)",
+          "expr": "max((hikaricp_connections_pending and (time() - timestamp(hikaricp_connections_pending) < 15)))",
           "legendFormat": "대기 스레드 (pending)",
           "refId": "C",
           "range": true
@@ -692,7 +692,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(hikaricp_connections_max)",
+          "expr": "max((hikaricp_connections_max and (time() - timestamp(hikaricp_connections_max) < 15)))",
           "legendFormat": "최대 (max)",
           "refId": "D",
           "range": true
@@ -791,7 +791,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(hikaricp_connections_acquire_seconds_max)",
+          "expr": "max((hikaricp_connections_acquire_seconds_max and (time() - timestamp(hikaricp_connections_acquire_seconds_max) < 15)))",
           "legendFormat": "최대",
           "refId": "A",
           "range": true
@@ -862,7 +862,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(tomcat_threads_busy_threads)",
+          "expr": "max((tomcat_threads_busy_threads and (time() - timestamp(tomcat_threads_busy_threads) < 15)))",
           "legendFormat": "작업 중 (busy)",
           "refId": "A",
           "range": true
@@ -872,7 +872,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(tomcat_threads_current_threads)",
+          "expr": "max((tomcat_threads_current_threads and (time() - timestamp(tomcat_threads_current_threads) < 15)))",
           "legendFormat": "생성됨 (current)",
           "refId": "B",
           "range": true
@@ -882,7 +882,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(tomcat_threads_config_max_threads)",
+          "expr": "max((tomcat_threads_config_max_threads and (time() - timestamp(tomcat_threads_config_max_threads) < 15)))",
           "legendFormat": "최대 (max)",
           "refId": "C",
           "range": true
@@ -1159,7 +1159,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(k6_http_req_duration_p95)",
+          "expr": "max((k6_http_req_duration_p95 and (time() - timestamp(k6_http_req_duration_p95) < 15)))",
           "legendFormat": "p95",
           "refId": "A",
           "range": true
@@ -1169,7 +1169,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(k6_http_req_duration_p99)",
+          "expr": "max((k6_http_req_duration_p99 and (time() - timestamp(k6_http_req_duration_p99) < 15)))",
           "legendFormat": "p99",
           "refId": "B",
           "range": true
@@ -1179,7 +1179,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(k6_http_req_duration_avg)",
+          "expr": "max((k6_http_req_duration_avg and (time() - timestamp(k6_http_req_duration_avg) < 15)))",
           "legendFormat": "avg",
           "refId": "C",
           "range": true
