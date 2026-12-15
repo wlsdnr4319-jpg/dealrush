@@ -9,7 +9,7 @@ ENV_ARGS=()
 for kv in "$@"; do ENV_ARGS+=(-e "$kv"); done
 
 # 이전 테스트의 잔여 요청이 끝날 때까지(활성 DB 커넥션 0) 기다린 뒤 시작한다
-until [ "$(curl -s localhost:8080/actuator/prometheus | awk '/^hikaricp_connections_active/ {print int($2)}')" = "0" ]; do sleep 2; done
+until [ "$(curl -s localhost:8081/actuator/prometheus | awk '/^hikaricp_connections_active/ {print int($2)}')" = "0" ]; do sleep 2; done
 
 START=$(date +%s)
 docker run --rm --network host --user "$(id -u):$(id -g)" \
