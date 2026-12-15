@@ -1,0 +1,18 @@
+-- [v1 목록 쿼리] 인덱스 없음
++----+-------------+-------+------------+------+---------------+------+---------+------+--------+----------+-----------------------------+
+| id | select_type | table | partitions | type | possible_keys | key  | key_len | ref  | rows   | filtered | Extra                       |
++----+-------------+-------+------------+------+---------------+------+---------+------+--------+----------+-----------------------------+
+|  1 | SIMPLE      | p     | NULL       | ALL  | NULL          | NULL | NULL    | NULL | 937162 |     1.00 | Using where; Using filesort |
++----+-------------+-------+------------+------+---------------+------+---------+------+--------+----------+-----------------------------+
+*************************** 1. row ***************************
+EXPLAIN: -> Limit: 20 row(s)  (cost=118978 rows=20) (actual time=818..818 rows=20 loops=1)
+    -> Sort: p.created_at DESC, limit input to 20 row(s) per chunk  (cost=118978 rows=937162) (actual time=818..818 rows=20 loops=1)
+        -> Filter: ((p.`status` = 'ON_SALE') and (p.category_id = 3))  (cost=118978 rows=937162) (actual time=0.0806..811 rows=18000 loops=1)
+            -> Table scan on p  (cost=118978 rows=937162) (actual time=0.0472..722 rows=1e+6 loops=1)
+
+-- [v1 COUNT 쿼리] 인덱스 없음
+*************************** 1. row ***************************
+EXPLAIN: -> Aggregate: count(p.id)  (cost=119580 rows=1) (actual time=720..720 rows=1 loops=1)
+    -> Filter: ((p.`status` = 'ON_SALE') and (p.category_id = 3))  (cost=118643 rows=9372) (actual time=0.0871..718 rows=18000 loops=1)
+        -> Table scan on p  (cost=118643 rows=937162) (actual time=0.0712..634 rows=1e+6 loops=1)
+

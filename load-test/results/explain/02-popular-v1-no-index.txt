@@ -1,0 +1,15 @@
+-- [인기 상품 집계] 인덱스 없음
+*************************** 1. row ***************************
+EXPLAIN: -> Sort: t.order_count DESC, p.id  (actual time=873..873 rows=10 loops=1)
+    -> Stream results  (cost=9.2 rows=0) (actual time=873..873 rows=10 loops=1)
+        -> Nested loop inner join  (cost=9.2 rows=0) (actual time=873..873 rows=10 loops=1)
+            -> Table scan on t  (cost=2.5..2.5 rows=0) (actual time=873..873 rows=10 loops=1)
+                -> Materialize  (cost=0..0 rows=0) (actual time=873..873 rows=10 loops=1)
+                    -> Limit: 10 row(s)  (actual time=873..873 rows=10 loops=1)
+                        -> Sort: order_count DESC, o.product_id, limit input to 10 row(s) per chunk  (actual time=873..873 rows=10 loops=1)
+                            -> Table scan on <temporary>  (actual time=832..860 rows=181116 loops=1)
+                                -> Aggregate using temporary table  (actual time=832..832 rows=181115 loops=1)
+                                    -> Filter: ((o.`status` = 'PAID') and (o.created_at >= <cache>((now() - interval 7 day))))  (cost=188543 rows=66275) (actual time=0.123..451 rows=221637 loops=1)
+                                        -> Table scan on o  (cost=188543 rows=1.99e+6) (actual time=0.107..288 rows=2e+6 loops=1)
+            -> Single-row index lookup on p using PRIMARY (id=t.product_id)  (cost=0.68 rows=1) (actual time=0.00365..0.00368 rows=1 loops=10)
+

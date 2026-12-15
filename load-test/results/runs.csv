@@ -1,1 +1,5 @@
 label,scenario,start_epoch,end_epoch,env
+01-product-list-v1-baseline,product-list,1797315670,1797315820,VERSION=v1 VUS=50
+02-popular-v1-baseline,popular,1797315832,1797315974,VERSION=v1 VUS=50
+03-coupon-v1-baseline,coupon,1797315978,1797316000,VERSION=v1 VUS=200 USERS=5000
+04-order-v1-baseline,order,1797316005,1797316156,VERSION=v1

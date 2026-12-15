@@ -19,7 +19,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "처리량 (TPS)",
+      "title": "평균 처리량 (TPS)",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -38,7 +38,7 @@
             "uid": "prometheus"
           },
           "expr": "sum(rate(http_server_requests_seconds_count{uri=~\"/api/.*\", uri!~\"/api/admin.*\"}[30s]))",
-          "legendFormat": "처리량 (TPS)",
+          "legendFormat": "평균 처리량 (TPS)",
           "refId": "A",
           "range": true
         }
@@ -65,7 +65,7 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "mean"
           ],
           "fields": "",
           "values": false
@@ -79,7 +79,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "p95 응답시간",
+      "title": "평균 p95 응답시간",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -98,7 +98,7 @@
             "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{uri=~\"/api/.*\", uri!~\"/api/admin.*\"}[30s])))",
-          "legendFormat": "p95 응답시간",
+          "legendFormat": "평균 p95 응답시간",
           "refId": "A",
           "range": true
         }
@@ -133,7 +133,7 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "mean"
           ],
           "fields": "",
           "values": false
@@ -147,7 +147,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "5xx 에러율",
+      "title": "평균 5xx 에러율",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -166,7 +166,7 @@
             "uid": "prometheus"
           },
           "expr": "(sum(rate(http_server_requests_seconds_count{uri=~\"/api/.*\", uri!~\"/api/admin.*\", status=~\"5..\"}[30s])) or vector(0)) / sum(rate(http_server_requests_seconds_count{uri=~\"/api/.*\", uri!~\"/api/admin.*\"}[30s]))",
-          "legendFormat": "5xx 에러율",
+          "legendFormat": "평균 5xx 에러율",
           "refId": "A",
           "range": true
         }
@@ -201,7 +201,7 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "mean"
           ],
           "fields": "",
           "values": false
@@ -216,7 +216,7 @@
       "id": 4,
       "type": "stat",
       "title": "커넥션 대기 스레드",
-      "description": "HikariCP 에서 커넥션을 기다리는 스레드 수",
+      "description": "HikariCP 에서 커넥션을 기다리는 스레드 수 (구간 최대)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -269,7 +269,7 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "max"
           ],
           "fields": "",
           "values": false
@@ -284,7 +284,7 @@
       "id": 5,
       "type": "stat",
       "title": "가상 사용자 (k6 VU)",
-      "description": "",
+      "description": "구간 최대",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -329,7 +329,7 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "max"
           ],
           "fields": "",
           "values": false
@@ -801,7 +801,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(hikaricp_connections_acquire_seconds_sum[30s])) / sum(rate(hikaricp_connections_acquire_seconds_count[30s]))",
+          "expr": "sum(rate(hikaricp_connections_acquire_seconds_sum[30s])) / (sum(rate(hikaricp_connections_acquire_seconds_count[30s])) > 0)",
           "legendFormat": "평균",
           "refId": "B",
           "range": true
