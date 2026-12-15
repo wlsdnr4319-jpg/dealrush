@@ -1,0 +1,92 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenarios/coupon.js
+        output: Prometheus remote write (http://localhost:9090/api/v1/write)
+
+     scenarios: (100.00%) 1 scenario, 200 max VUs, 5m30s max duration (incl. graceful stop):
+              * rush: 5000 iterations shared among 200 VUs (maxDuration: 5m0s, gracefulStop: 30s)
+
+time="2026-12-15T06:43:37Z" level=warning msg="experimental-prometheus-rw output has been deprecated and is planned for removal in k6 v3. We recommend using opentelemetry for all your metrics output."
+
+running (0m01.0s), 200/200 VUs, 108 complete and 0 interrupted iterations
+rush   [   2% ] 200 VUs  0m00.9s/5m0s  0108/5000 shared iters
+
+running (0m02.0s), 200/200 VUs, 337 complete and 0 interrupted iterations
+rush   [   7% ] 200 VUs  0m01.9s/5m0s  0337/5000 shared iters
+
+running (0m03.0s), 200/200 VUs, 511 complete and 0 interrupted iterations
+rush   [  10% ] 200 VUs  0m02.9s/5m0s  0511/5000 shared iters
+
+running (0m04.0s), 200/200 VUs, 676 complete and 0 interrupted iterations
+rush   [  14% ] 200 VUs  0m03.9s/5m0s  0676/5000 shared iters
+
+running (0m05.0s), 200/200 VUs, 872 complete and 0 interrupted iterations
+rush   [  17% ] 200 VUs  0m04.9s/5m0s  0872/5000 shared iters
+
+running (0m06.0s), 200/200 VUs, 1094 complete and 0 interrupted iterations
+rush   [  22% ] 200 VUs  0m05.9s/5m0s  1094/5000 shared iters
+
+running (0m07.0s), 200/200 VUs, 1356 complete and 0 interrupted iterations
+rush   [  27% ] 200 VUs  0m06.9s/5m0s  1356/5000 shared iters
+
+running (0m08.0s), 200/200 VUs, 1640 complete and 0 interrupted iterations
+rush   [  33% ] 200 VUs  0m07.9s/5m0s  1640/5000 shared iters
+
+running (0m09.0s), 200/200 VUs, 1979 complete and 0 interrupted iterations
+rush   [  40% ] 200 VUs  0m08.9s/5m0s  1979/5000 shared iters
+
+running (0m10.0s), 200/200 VUs, 2511 complete and 0 interrupted iterations
+rush   [  50% ] 200 VUs  0m09.9s/5m0s  2511/5000 shared iters
+
+running (0m11.0s), 200/200 VUs, 3000 complete and 0 interrupted iterations
+rush   [  60% ] 200 VUs  0m10.9s/5m0s  3001/5000 shared iters
+
+running (0m12.0s), 200/200 VUs, 3679 complete and 0 interrupted iterations
+rush   [  74% ] 200 VUs  0m11.9s/5m0s  3679/5000 shared iters
+
+running (0m13.0s), 200/200 VUs, 4342 complete and 0 interrupted iterations
+rush   [  87% ] 200 VUs  0m12.9s/5m0s  4342/5000 shared iters
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 10001   721.931986/s
+    checks_succeeded...: 100.00% 10001 out of 10001
+    checks_failed......: 0.00%   0 out of 10001
+
+    ✓ reset ok
+    ✓ status is 200
+
+    CUSTOM
+    coupon_duplicate...............: 1000   72.18598/s
+    coupon_sold_out................: 8000   577.48784/s
+    coupon_success.................: 1000   72.18598/s
+
+    HTTP
+    http_req_duration..............: avg=470.63ms min=6.16ms  med=345.52ms max=2.67s p(90)=968.92ms p(95)=1.09s p(99)=1.47s
+      { expected_response:true }...: avg=470.63ms min=6.16ms  med=345.52ms max=2.67s p(90)=968.92ms p(95)=1.09s p(99)=1.47s
+    http_req_failed................: 0.00%  0 out of 10001
+    http_reqs......................: 10001  721.931986/s
+
+    EXECUTION
+    iteration_duration.............: avg=547.28ms min=79.02ms med=422.5ms  max=2.67s p(90)=1.06s    p(95)=1.13s p(99)=1.59s
+    iterations.....................: 5000   360.9299/s
+    vus............................: 200    min=200        max=200
+    vus_max........................: 200    min=200        max=200
+
+    NETWORK
+    data_received..................: 1.5 MB 105 kB/s
+    data_sent......................: 1.7 MB 120 kB/s
+
+
+
+
+running (0m13.9s), 000/200 VUs, 5000 complete and 0 interrupted iterations
+rush ✓ [ 100% ] 200 VUs  0m13.8s/5m0s  5000/5000 shared iters
