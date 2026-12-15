@@ -1,0 +1,7 @@
+-- [v2 커서 다음 페이지 쿼리] DTO 프로젝션 + JOIN + (created_at, id) 커서
+*************************** 1. row ***************************
+EXPLAIN: -> Limit: 21 row(s)  (cost=11791 rows=21) (actual time=0.639..1.08 rows=21 loops=1)
+    -> Nested loop inner join  (cost=11791 rows=10313) (actual time=0.638..1.08 rows=21 loops=1)
+        -> Index range scan on p using idx_product_category_status_created over (category_id = 3 AND status = 'ON_SALE' AND created_at < '2026-04-01 00:00:00.000000') OR (category_id = 3 AND status = 'ON_SALE' AND created_at = '2026-04-01 00:00:00.000000' AND id < 300000) (reverse), with index condition: ((p.`status` = 'ON_SALE') and (p.category_id = 3) and ((p.created_at < TIMESTAMP'2026-04-01 00:00:00') or ((p.created_at = TIMESTAMP'2026-04-01 00:00:00') and (p.id < 300000))))  (cost=8182 rows=10313) (actual time=0.618..1.01 rows=21 loops=1)
+        -> Single-row index lookup on s using PRIMARY (id=p.seller_id)  (cost=0.25 rows=1) (actual time=0.00288..0.0029 rows=1 loops=21)
+
