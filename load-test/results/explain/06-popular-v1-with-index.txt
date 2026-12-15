@@ -1,0 +1,15 @@
+-- [인기 상품 집계] 커버링 인덱스 (status, created_at, product_id, quantity) 적용 후
+*************************** 1. row ***************************
+EXPLAIN: -> Sort: t.order_count DESC, p.id  (actual time=399..399 rows=10 loops=1)
+    -> Stream results  (cost=9.67 rows=0) (actual time=399..399 rows=10 loops=1)
+        -> Nested loop inner join  (cost=9.67 rows=0) (actual time=399..399 rows=10 loops=1)
+            -> Table scan on t  (cost=2.5..2.5 rows=0) (actual time=399..399 rows=10 loops=1)
+                -> Materialize  (cost=0..0 rows=0) (actual time=399..399 rows=10 loops=1)
+                    -> Limit: 10 row(s)  (actual time=399..399 rows=10 loops=1)
+                        -> Sort: order_count DESC, o.product_id, limit input to 10 row(s) per chunk  (actual time=399..399 rows=10 loops=1)
+                            -> Table scan on <temporary>  (actual time=360..387 rows=183427 loops=1)
+                                -> Aggregate using temporary table  (actual time=360..360 rows=183426 loops=1)
+                                    -> Filter: ((o.`status` = 'PAID') and (o.created_at >= <cache>((now() - interval 7 day))))  (cost=93570 rows=438606) (actual time=0.0866..99 rows=224415 loops=1)
+                                        -> Covering index range scan on o using idx_orders_status_created_product over (status = 'PAID' AND '2026-12-08 15:31:07.000000' <= created_at)  (cost=93570 rows=438606) (actual time=0.0747..73.9 rows=224415 loops=1)
+            -> Single-row index lookup on p using PRIMARY (id=t.product_id)  (cost=0.727 rows=1) (actual time=0.0031..0.00315 rows=1 loops=10)
+
