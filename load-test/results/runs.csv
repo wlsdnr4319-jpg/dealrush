@@ -6,3 +6,4 @@ label,scenario,start_epoch,end_epoch,env
 05-product-list-v1-index,product-list,1797316273,1797316393,VERSION=v1 VUS=50
 06-popular-v1-index,popular,1797316393,1797316526,VERSION=v1 VUS=50
 07-product-list-v2,product-list,1797316609,1797316729,VERSION=v2 VUS=50
+08-popular-v2-cache,popular,1797316799,1797316920,VERSION=v2 VUS=50

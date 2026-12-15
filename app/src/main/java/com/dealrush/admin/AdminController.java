@@ -1,5 +1,6 @@
 package com.dealrush.admin;
 
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,9 +13,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminController {
 
     private final CouponAdminService couponAdminService;
+    private final StringRedisTemplate redis;
 
-    public AdminController(CouponAdminService couponAdminService) {
+    public AdminController(CouponAdminService couponAdminService, StringRedisTemplate redis) {
         this.couponAdminService = couponAdminService;
+        this.redis = redis;
+    }
+
+    /** 캐시 스탬피드 실험용: 인기 상품 캐시를 비운다 */
+    @PostMapping("/cache/popular-products/evict")
+    public boolean evictPopularProducts() {
+        return Boolean.TRUE.equals(redis.delete("cache:popular-products"));
     }
 
     @PostMapping("/coupon-events/{eventId}/reset")
