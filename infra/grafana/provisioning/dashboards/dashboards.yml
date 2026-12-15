@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: dealrush
+    folder: DealRush
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

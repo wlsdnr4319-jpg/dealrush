@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: dealrush
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/dealrush?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${DB_USER:dealrush}
+    password: ${DB_PASSWORD:dealrush}
+    hikari:
+      # 기본값(10) 그대로 시작한다. 커넥션 풀 고갈 문제를 재현하기 위해 일부러 건드리지 않음
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:30000}
+  jpa:
+    # 기본값 true. 문제 4(커넥션 풀 고갈) 개선 단계에서 false 로 바꾼다
+    open-in-view: ${JPA_OPEN_IN_VIEW:true}
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        session_factory:
+          statement_inspector: com.dealrush.common.querycount.QueryCountInspector
+  flyway:
+    # 개선 전(baseline) 재현 시 FLYWAY_TARGET=1 로 인덱스/유니크 제약 없이 띄운다
+    target: ${FLYWAY_TARGET:latest}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: 8080
+  tomcat:
+    mbeanregistry:
+      enabled: true
+    threads:
+      max: 200
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: dealrush
+
+pg:
+  base-url: ${PG_BASE_URL:http://localhost:9000}
+  connect-timeout: 1s
+  read-timeout: 2s
+
+popular:
+  cache:
+    ttl: 10m
+    refresh-interval-ms: 60000
+
+logging:
+  level:
+    com.dealrush: INFO

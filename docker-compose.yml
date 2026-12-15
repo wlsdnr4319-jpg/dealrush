@@ -1,0 +1,114 @@
+# 부하 테스트 환경. 한 대의 4 vCPU 머신에서 앱·DB·부하 생성기가 CPU 를 나눠 쓰도록 한도를 둔다.
+#   app   : 1.5 vCPU / 1GB  (작은 API 서버 1대 가정)
+#   mysql : 1.5 vCPU / 2GB
+name: dealrush
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: dealrush-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: dealrush
+      MYSQL_USER: dealrush
+      MYSQL_PASSWORD: dealrush
+    ports: ["3306:3306"]
+    volumes:
+      - ./infra/mysql/my.cnf:/etc/mysql/conf.d/dealrush.cnf:ro
+      - ./infra/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql-data:/var/lib/mysql
+    cpus: 1.5
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: dealrush-redis
+    ports: ["6379:6379"]
+    cpus: 0.5
+    mem_limit: 256m
+
+  mock-pg:
+    image: node:22-alpine
+    container_name: dealrush-mock-pg
+    command: ["node", "/srv/server.js"]
+    volumes:
+      - ./mock-pg/server.js:/srv/server.js:ro
+    environment:
+      LATENCY_MIN_MS: 300
+      LATENCY_MAX_MS: 700
+    ports: ["9000:9000"]
+
+  app:
+    build: ./app
+    image: dealrush-app:latest
+    container_name: dealrush-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      REDIS_HOST: redis
+      PG_BASE_URL: http://mock-pg:9000
+      FLYWAY_TARGET: ${FLYWAY_TARGET:-latest}
+      JPA_OPEN_IN_VIEW: ${JPA_OPEN_IN_VIEW:-true}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+    ports: ["8080:8080"]
+    cpus: 1.5
+    mem_limit: 1g
+
+  mysqld-exporter:
+    image: prom/mysqld-exporter:latest
+    container_name: dealrush-mysqld-exporter
+    command:
+      - --mysqld.address=mysql:3306
+      - --mysqld.username=exporter
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: exporter
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # cAdvisor 는 containerd snapshotter 환경에서 컨테이너를 인식하지 못해 cgroup 을 직접 읽는 exporter 로 대체
+  container-exporter:
+    image: python:3.13-alpine
+    container_name: dealrush-container-exporter
+    command: ["python", "/srv/exporter.py"]
+    volumes:
+      - ./infra/container-exporter/exporter.py:/srv/exporter.py:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /sys/fs/cgroup:/host-cgroup:ro
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: dealrush-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-remote-write-receiver   # k6 결과를 remote write 로 받는다
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    container_name: dealrush-grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/dealrush.json
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  mysql-data:

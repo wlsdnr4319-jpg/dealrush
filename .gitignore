@@ -1,0 +1,15 @@
+# Gradle / Java
+app/build/
+app/.gradle/
+.gradle/
+*.class
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# local
+.env
