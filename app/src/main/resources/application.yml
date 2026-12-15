@@ -10,8 +10,10 @@ spring:
       maximum-pool-size: ${DB_POOL_SIZE:10}
       connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:30000}
   jpa:
-    # 기본값 true. 문제 4(커넥션 풀 고갈) 개선 단계에서 false 로 바꾼다
-    open-in-view: ${JPA_OPEN_IN_VIEW:true}
+    # OSIV 를 켜 두면 트랜잭션이 끝나도 요청이 끝날 때까지 DB 커넥션을 반납하지 않는다.
+    # 외부 API 를 트랜잭션 밖에서 호출해도 커넥션을 쥔 채로 기다리게 되므로 끈다. (문제 4)
+    # 개선 전 재현: JPA_OPEN_IN_VIEW=true
+    open-in-view: ${JPA_OPEN_IN_VIEW:false}
     hibernate:
       ddl-auto: validate
     properties:

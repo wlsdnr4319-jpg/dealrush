@@ -12,3 +12,6 @@ label,scenario,start_epoch,end_epoch,env
 11-coupon-v3-redis,coupon,1797317033,1797317038,VERSION=v3 VUS=200 USERS=5000
 12-coupon-v2-lock-20k,coupon,1797317054,1797317082,VERSION=v2 VUS=200 USERS=20000
 13-coupon-v3-redis-20k,coupon,1797317082,1797317090,VERSION=v3 VUS=200 USERS=20000
+14-order-v2-osiv-on,order,1797317151,1797317301,VERSION=v2
+15-order-v2-osiv-off,order,1797317319,1797317440,VERSION=v2
+16-order-v2-pg-slow,order,1797317448,1797317571,VERSION=v2
