@@ -1,0 +1,19 @@
+label,scenario,env,requests,tps,avg_ms,p95_ms,p99_ms,error_rate,dropped,coupon_issued,coupon_limit,coupon_duplicated,browse_p95_ms,browse_error_rate,orders_p95_ms,orders_error_rate
+01-product-list-v1-baseline,product-list,VERSION=v1 VUS=50,323,2.2,19208.38,29413.09,30017.15,4.95,0,,,,,,,
+02-popular-v1-baseline,popular,VERSION=v1 VUS=50,256,1.8,23437.81,30006.4,30883.26,1.56,0,,,,,,,
+03-coupon-v1-baseline,coupon,VERSION=v1 VUS=200 USERS=5000,10001,471.5,639.22,1366.39,1877.14,0,0,6088,1000,1088,,,,
+04-order-v1-baseline-run1,order,VERSION=v1,11666,77.8,16811.62,31219.97,32777.86,0,3697,,,,30807.4,0,32042.17,0
+05-product-list-v1-index,product-list,VERSION=v1 VUS=50,43285,360.7,121.25,223.92,323.48,0,0,,,,,,,
+06-popular-v1-index,popular,VERSION=v1 VUS=50,348,2.6,16404.1,20948.33,30016.56,2.01,0,,,,,,,
+07-product-list-v2,product-list,VERSION=v2 VUS=50,219135,1826.0,23.66,70.85,102.64,0,0,,,,,,,
+08-popular-v2-cache,popular,VERSION=v2 VUS=50,843033,7025.2,6.03,12.33,27.56,0,0,,,,,,,
+09-coupon-v1-unique,coupon,VERSION=v1 VUS=200 USERS=5000,10001,369.1,812.49,2088.66,2959.05,10.4,0,4932,1000,0,,,,
+10-coupon-v2-lock,coupon,VERSION=v2 VUS=200 USERS=5000,10001,721.9,470.63,1098.6,1474.54,0,0,1000,1000,0,,,,
+11-coupon-v3-redis,coupon,VERSION=v3 VUS=200 USERS=5000,10001,1995.9,131.82,515.94,1010.54,0,0,1000,1000,0,,,,
+12-coupon-v2-lock-20k,coupon,VERSION=v2 VUS=200 USERS=20000,40001,1416.5,245.7,448.02,616.06,0,0,1000,1000,0,,,,
+13-coupon-v3-redis-20k,coupon,VERSION=v3 VUS=200 USERS=20000,40001,5783.4,51.19,96.75,329.49,0,0,1000,1000,0,,,,
+14-order-v2-osiv-on-run1,order,VERSION=v2,11557,77.0,17129.71,31480.91,33119.01,0,3782,,,,31115.1,0,32217.53,0
+15-order-v2-osiv-off,order,VERSION=v2,15602,129.4,122.59,630.95,695.74,0,0,,,,4.2,0,693.53,0
+16-order-v2-pg-slow,order,VERSION=v2,15602,127.9,427.09,2006.99,2008.86,15.41,0,,,,2.36,0,2008.65,66.76
+04-order-v1-baseline,order,VERSION=v1,11475,76.5,17245.91,31835.27,33413.31,0,3856,,,,31522.41,0,32519.67,0
+14-order-v2-osiv-on,order,VERSION=v2,11690,77.9,16830.22,30824.9,32271.4,0,3684,,,,30634.66,0,31372.39,0
