@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DealRush 포트폴리오</title>
+<!-- PDF 렌더링: PRETENDARD_DIR=<woff2 폴더> node tools/make_portfolio_pdf.js -->
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Pretendard', 'WenQuanYi Zen Hei', sans-serif;
+  color: #191919; font-size: 10pt; line-height: 1.55;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  background: #e9e9e9;
+}
+.page {
+  width: 210mm; height: 297mm; padding: 15mm 16mm 13mm; margin: 0 auto;
+  background: #fff; position: relative; overflow: hidden;
+  page-break-after: always; break-after: page;
+  display: flex; flex-direction: column;
+}
+.page:last-child { page-break-after: auto; break-after: auto; }
+@media screen { .page { margin: 8mm auto; } }
+
+.eyebrow { font-size: 8.5pt; font-weight: 600; color: #257de0; letter-spacing: 0.4px; }
+h1 { font-size: 30pt; font-weight: 800; margin: 2mm 0 0; letter-spacing: -0.8px; }
+h2 { font-size: 17pt; font-weight: 700; margin: 1.5mm 0 1mm; letter-spacing: -0.4px; }
+h3 { font-size: 11pt; font-weight: 700; margin: 0 0 1.5mm; }
+.sub { font-size: 12.5pt; color: #444; font-weight: 500; margin-top: 1.5mm; }
+.lead { font-size: 10.5pt; color: #333; margin: 4mm 0 0; }
+.muted { color: #666; }
+.small { font-size: 8.5pt; }
+.foot { position: absolute; left: 16mm; right: 16mm; bottom: 7mm; font-size: 7.5pt; color: #9a9a9a; display: flex; justify-content: space-between; }
+
+.meta { display: grid; grid-template-columns: 22mm 1fr; gap: 1.2mm 4mm; margin-top: 6mm; font-size: 9.5pt; }
+.meta .k { color: #666; }
+
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin-top: 6mm; }
+.kpi { border: 1px solid #e3e3e3; border-radius: 3mm; padding: 4.5mm 5mm 4mm; }
+.kpi .name { font-size: 10pt; font-weight: 700; }
+.kpi .metric { font-size: 8pt; color: #666; }
+.kpi .row { display: flex; align-items: baseline; gap: 2.5mm; margin-top: 2.5mm; white-space: nowrap; }
+.kpi .before { font-size: 12pt; color: #8a8a8a; font-weight: 500; }
+.kpi .arr { color: #8a8a8a; }
+.kpi .after { font-size: 22pt; font-weight: 800; letter-spacing: -0.5px; }
+.kpi .gain { font-size: 9pt; font-weight: 700; color: #257de0; margin-top: 1mm; }
+.kpi .how { font-size: 8.5pt; color: #444; margin-top: 2.5mm; padding-top: 2.5mm; border-top: 1px solid #eee; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 1.5mm; margin-top: 2mm; }
+.chip { font-size: 8.5pt; padding: 0.8mm 2.6mm; border-radius: 10mm; background: #f2f2f2; color: #333; }
+
+.box { border: 1px solid #e3e3e3; border-radius: 3mm; padding: 4mm 5mm; margin-top: 4.5mm; }
+.box ul { margin: 0; padding-left: 4.5mm; }
+.box li { margin: 0.8mm 0; }
+
+.psr { display: grid; grid-template-columns: 16mm 1fr; border-top: 1.5px solid #191919; margin-top: 3mm; }
+.psr .k, .psr .v { padding: 2mm 0; border-bottom: 1px solid #e6e6e6; }
+.psr .k { font-weight: 700; font-size: 9pt; color: #555; }
+.psr .v { font-size: 9.5pt; }
+.psr .v b { font-weight: 700; }
+.psr .result .v, .psr .k.result { color: #191919; }
+.hl { color: #257de0; font-weight: 700; }
+
+img { display: block; max-width: 100%; }
+.fig { margin-top: 3mm; }
+.fig img { width: 100%; }
+.cap { font-size: 8pt; color: #777; margin-top: 1mm; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin-top: 3mm; }
+.two img { width: 100%; border-radius: 1.5mm; }
+
+pre { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 7.6pt; line-height: 1.5;
+      background: #f6f6f6; border-radius: 2mm; padding: 3mm 4mm; margin: 3mm 0 0; white-space: pre; overflow: hidden; }
+code { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 8.5pt; background: #f2f2f2; padding: 0 1mm; border-radius: 1mm; }
+
+table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin-top: 3mm; }
+th, td { text-align: left; padding: 1.6mm 2mm; border-bottom: 1px solid #e6e6e6; vertical-align: top; }
+th { font-weight: 700; color: #555; border-bottom: 1.5px solid #191919; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.best td { font-weight: 700; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.lesson { margin-top: 3mm; }
+.lesson .t { font-weight: 700; font-size: 10pt; }
+.lesson .d { font-size: 9.2pt; color: #333; margin-top: 0.5mm; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 + 요약 -->
+<section class="page">
+  <div class="eyebrow">BACKEND PORTFOLIO · 개인 프로젝트</div>
+  <h1>DealRush</h1>
+  <div class="sub">타임딜 커머스 API 부하 테스트와 성능 개선</div>
+  <p class="lead">
+    타임딜이 열리는 순간처럼 트래픽이 몰리는 상황을 가정해 Spring Boot API를 만들고,
+    <b>k6로 직접 부하를 걸어 병목 4가지를 찾았습니다.</b> 원인을 지표로 확인한 뒤 고치고,
+    같은 데이터와 같은 부하로 다시 측정해 효과를 숫자로 남겼습니다.
+  </p>
+
+  <div class="meta">
+    <div class="k">기간</div><div>2026.12</div>
+    <div class="k">역할</div><div>1인 (설계, 구현, 부하 테스트, 모니터링 구성, 분석)</div>
+    <div class="k">저장소</div><div>github.com/wlsdnr4319-jpg/dealrush</div>
+    <div class="k">데이터</div><div>상품 100만 건, 주문 200만 건 (MySQL)</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="name">상품 목록 API</div><div class="metric">처리량 (TPS, 50 VU)</div>
+      <div class="row"><span class="before">2.15</span><span class="arr">→</span><span class="after">1,826</span></div>
+      <div class="gain">약 850배</div>
+      <div class="how">복합 인덱스 · N+1 제거(SQL 23개 → 1개) · 커서 페이징</div>
+    </div>
+    <div class="kpi">
+      <div class="name">인기 상품 API</div><div class="metric">처리량 (TPS, 50 VU)</div>
+      <div class="row"><span class="before">1.8</span><span class="arr">→</span><span class="after">7,025</span></div>
+      <div class="gain">약 3,900배</div>
+      <div class="how">Redis 캐시 + 1분마다 미리 갱신 · 스탬피드 방지 락</div>
+    </div>
+    <div class="kpi">
+      <div class="name">선착순 쿠폰 1,000장</div><div class="metric">실제 발급 수 (5,000명 × 2회 동시 클릭)</div>
+      <div class="row"><span class="before">6,088장</span><span class="arr">→</span><span class="after">1,000장</span></div>
+      <div class="gain">초과·중복 발급 0</div>
+      <div class="how">비관적 락 → Redis Lua 원자 연산 (락 대비 TPS 2.8배)</div>
+    </div>
+    <div class="kpi">
+      <div class="name">주문 폭주 중 상품 조회</div><div class="metric">p95 응답시간 (주문 30건/s + 조회 100건/s)</div>
+      <div class="row"><span class="before">31.5초</span><span class="arr">→</span><span class="after">4.2ms</span></div>
+      <div class="gain">요청 유실 3,856건 → 0</div>
+      <div class="how">외부 결제 호출을 트랜잭션 밖으로 · OSIV 끔 · 보상 처리</div>
+    </div>
+  </div>
+
+  <div style="margin-top:6mm">
+    <h3>기술</h3>
+    <div class="chips">
+      <span class="chip">Java 21</span><span class="chip">Spring Boot 4.1</span><span class="chip">Spring Data JPA · Hibernate 7</span>
+      <span class="chip">Flyway</span><span class="chip">MySQL 8.4</span><span class="chip">Redis 7.4</span>
+      <span class="chip">k6</span><span class="chip">Prometheus</span><span class="chip">Grafana</span><span class="chip">Micrometer</span>
+      <span class="chip">Docker Compose</span>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>이 프로젝트에서 보여주고 싶은 것</h3>
+    <ul>
+      <li><b>측정 → 원인 확인 → 해결 → 재측정</b>을 문제마다 반복하고, 모든 수치를 결과 파일로 남겼습니다.</li>
+      <li>추측하지 않고 <b>지표로 병목 위치를 확인</b>했습니다. 컨테이너 CPU, 커넥션 풀, 요청당 SQL 수, EXPLAIN.</li>
+      <li>고친 뒤에도 그대로인 경우(OSIV)와 인덱스로 안 풀리는 경우(집계)를 만나 <b>방향을 바꾼 과정</b>까지 기록했습니다.</li>
+      <li>해결책마다 <b>잃는 것(트레이드오프)</b>을 함께 정리했습니다.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>DealRush · 타임딜 커머스 API 성능 개선</span><span>1</span></div>
+</section>
+
+<!-- 2. 환경과 방법 -->
+<section class="page">
+  <div class="eyebrow">ENVIRONMENT</div>
+  <h2>테스트 환경과 방법</h2>
+  <div class="fig"><img src="../../docs/images/fig-architecture.png" alt="아키텍처"></div>
+
+  <div class="cols" style="margin-top:4mm">
+    <div>
+      <h3>왜 이렇게 구성했나</h3>
+      <ul style="margin:0; padding-left:4.5mm; font-size:9.2pt">
+        <li>컨테이너마다 CPU 한도(앱 1.5, DB 1.5 vCPU)를 걸어 <b>어느 쪽이 병목인지</b> 분명하게 드러나게 했습니다.</li>
+        <li>개선 전(v1)과 후(v2/v3) API를 한 서버에 두어 <b>코드 외의 조건이 같게</b> 비교했습니다.</li>
+        <li>주문 시나리오는 VU가 아니라 <b>초당 도착 건수를 고정</b>했습니다. 서버가 느려져도 사용자는 계속 들어오기 때문입니다.</li>
+        <li>판단은 <b>k6(사용자 관점) 지표</b>로, 원인 분석은 서버 지표로 했습니다.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>직접 만든 관측 도구</h3>
+      <ul style="margin:0; padding-left:4.5mm; font-size:9.2pt">
+        <li><b>요청당 SQL 개수</b>: Hibernate <code>StatementInspector</code>로 세어 응답 헤더와 지표로 노출. N+1을 숫자로 확인.</li>
+        <li><b>컨테이너 CPU exporter</b>: cAdvisor가 이 환경에서 동작하지 않아 cgroup 파일을 읽는 exporter를 76줄로 작성.</li>
+        <li><b>Grafana 대시보드 20개 패널</b>을 코드로 생성.</li>
+        <li>테스트별 시작·종료 시각을 기록해 <b>구간별 화면을 스크립트로 캡처</b>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>시나리오</th><th>부하</th><th>내용</th></tr>
+    <tr><td>상품 목록</td><td>VU 50, 2분</td><td>무작위 카테고리에서 5페이지 연속 조회</td></tr>
+    <tr><td>인기 상품</td><td>VU 50, 2분</td><td>최근 7일 판매량 TOP 10</td></tr>
+    <tr><td>선착순 쿠폰</td><td>VU 200, 5,000명 / 2만 명</td><td>사용자마다 발급 요청 2개를 동시에 (더블 클릭)</td></tr>
+    <tr><td>주문</td><td>주문 30건/s + 조회 100건/s, 2분</td><td>외부 결제(300~700ms)가 포함된 주문과 상관없는 조회를 함께</td></tr>
+  </table>
+  <div class="foot"><span>DealRush · 타임딜 커머스 API 성능 개선</span><span>2</span></div>
+</section>
+
+<!-- 3. 상품 목록 -->
+<section class="page">
+  <div class="eyebrow">BOTTLENECK 1</div>
+  <h2>상품 목록: 풀 스캔 · N+1 · OFFSET 페이징</h2>
+  <div class="fig"><img src="../../docs/images/chart-product-list.png" alt="상품 목록 결과"></div>
+
+  <div class="psr">
+    <div class="k">증상</div><div class="v">50 VU에서 <b>2.15 TPS, p95 29.4초</b>, 에러 4.95%. MySQL CPU가 한도(1.5 vCPU)에 붙고 앱 CPU는 0.07.</div>
+    <div class="k">원인</div><div class="v">① 인덱스가 없어 100만 행 풀 스캔 + filesort (<b>818ms</b>), COUNT도 720ms<br>② 지연 로딩된 판매자 접근으로 N+1, 요청 하나에 <b>SQL 23개</b><br>③ OFFSET 페이징이라 뒤 페이지일수록 앞의 행을 읽고 버림</div>
+    <div class="k">해결</div><div class="v"><code>(category_id, status, created_at)</code> 복합 인덱스로 filesort 제거 → 필요한 컬럼만 DTO 프로젝션 + JOIN → COUNT 없이 <code>(created_at, id)</code> 커서 페이징</div>
+    <div class="k">결과</div><div class="v">쿼리 818ms → <b>0.33ms</b>, SQL 23개 → <b>1개</b>, 850페이지 674.7ms → <b>7.5ms</b>. <span class="hl">TPS 1,826, p95 70.9ms</span></div>
+    <div class="k">판단</div><div class="v">인덱스만으로 360 TPS. 나머지는 N+1과 COUNT 제거로 얻음. v2에서 앱 CPU가 1.47/1.5로 차 <b>병목이 DB에서 앱으로 이동</b>한 것을 확인.</div>
+  </div>
+
+  <div class="fig"><img src="../../docs/images/term-explain-product.png" alt="EXPLAIN 비교" style="border-radius:1.5mm"></div>
+  <div class="cap">EXPLAIN ANALYZE: 인덱스 전(풀 스캔 + filesort, 818ms)과 후(인덱스 역순 탐색, 0.33ms)</div>
+
+  <div class="two">
+    <div><img src="../../docs/images/panel-01-product-list-v1-baseline-container-cpu.png" alt=""><div class="cap">v1: MySQL CPU 1.49 / 1.5 (한도)</div></div>
+    <div><img src="../../docs/images/panel-07-product-list-v2-container-cpu.png" alt=""><div class="cap">v2: MySQL 0.94, 앱 1.47 / 1.5 (병목 이동)</div></div>
+  </div>
+  <div class="foot"><span>DealRush · 타임딜 커머스 API 성능 개선</span><span>3</span></div>
+</section>
+
+<!-- 4. 인기 상품 -->
+<section class="page">
+  <div class="eyebrow">BOTTLENECK 2</div>
+  <h2>인기 상품: 매 요청 200만 행 집계</h2>
+  <div class="fig"><img src="../../docs/images/chart-popular.png" alt="인기 상품 결과"></div>
+
+  <div class="psr">
+    <div class="k">증상</div><div class="v">최근 7일 결제 주문을 상품별로 합산하는 TOP 10 API. 50 VU에서 <b>1.8 TPS, p95 30.0초</b>.</div>
+    <div class="k">시도</div><div class="v">커버링 인덱스 <code>(status, created_at, product_id, quantity)</code>로 873ms → 399ms. 18만 그룹을 합산하는 비용이 남아 <b>2.6 TPS</b>.<br>→ <b>인덱스로 풀 문제가 아니라고 판단.</b> 모두에게 같은 결과이고 1분 늦어도 되는 데이터.</div>
+    <div class="k">해결</div><div class="v">Redis 캐시 + 스케줄러가 1분마다 미리 갱신(refresh-ahead, TTL 10분).<br>캐시가 비었을 때는 Redis <code>SET NX</code> 락을 잡은 요청 하나만 DB를 조회하고 나머지는 캐시를 다시 확인(스탬피드 방지). 락 해제는 Lua로 "내 토큰일 때만".</div>
+    <div class="k">결과</div><div class="v"><span class="hl">TPS 7,025, p95 12.3ms</span>, MySQL CPU 1.5 → 0.02 vCPU.<br>캐시를 지운 직후 200건 동시 요청 × 3회: <b>DB 집계는 매번 1회</b>.</div>
+    <div class="k">대가</div><div class="v">순위가 최대 1분 늦게 반영. Redis 장애 시 DB로 몰릴 수 있어 로컬 캐시를 앞에 두는 2단 캐시가 다음 단계.</div>
+  </div>
+
+<pre>if (tryLock(token)) {                                // SET lock:popular-products &lt;token&gt; NX EX 5
+    try {
+        List&lt;PopularProduct&gt; cached = readCache();     // 락을 기다리는 사이 다른 요청이 채웠을 수 있다
+        return cached != null ? cached : loadAndCache();
+    } finally {
+        unlock(token);                               // Lua: GET == token 일 때만 DEL
+    }
+}</pre>
+
+  <div class="fig"><img src="../../docs/images/term-stampede.png" alt="스탬피드 확인" style="width:62%; border-radius:1.5mm"></div>
+  <div class="cap">캐시 스탬피드 방지 확인: 200건 동시 요청에도 DB 집계 1회</div>
+
+  <div class="two">
+    <div><img src="../../docs/images/panel-02-popular-v1-baseline-mysql-rows-read.png" alt=""><div class="cap">v1: MySQL이 초당 약 390만 행을 읽음</div></div>
+    <div><img src="../../docs/images/panel-08-popular-v2-cache-mysql-rows-read.png" alt=""><div class="cap">v2: 1분마다 갱신할 때만 DB를 읽음</div></div>
+  </div>
+  <div class="foot"><span>DealRush · 타임딜 커머스 API 성능 개선</span><span>4</span></div>
+</section>
+
+<!-- 5. 쿠폰 -->
+<section class="page">
+  <div class="eyebrow">BOTTLENECK 3</div>
+  <h2>선착순 쿠폰: 1,000장 한정에 6,088장 발급</h2>
+  <div class="fig"><img src="../../docs/images/chart-coupon.png" alt="쿠폰 결과"></div>
+
+  <div class="psr">
+    <div class="k">증상</div><div class="v">5,000명이 두 번씩 동시에 클릭 → <b>6,088장 발급</b>, 같은 사람 중복 1,088건, 그런데 발급 수 컬럼은 <b>900</b>.</div>
+    <div class="k">원인</div><div class="v">"읽기 → 검사 → 쓰기"가 원자적이지 않음. 동시 요청이 같은 수량을 읽고 함께 통과(초과 발급), 변경 감지가 "읽은 값 + 1"로 덮어씀(갱신 손실).</div>
+    <div class="k">시도</div><div class="v">UNIQUE <code>(event_id, user_id)</code>: 중복은 0, 하지만 <b>4,932장</b> 발급 + 에러 10.4%. 1인 1매의 최종 방어선으로만 유지.</div>
+    <div class="k">해결</div><div class="v"><b>v2 비관적 락</b>(<code>SELECT … FOR UPDATE</code>): 정확하지만 모든 요청이 행 하나의 락을 기다리고, 매진 후에도 확인하려고 락을 잡음.<br><b>v3 Redis Lua</b>: 중복 확인 · 수량 확인 · 발급을 한 스크립트로 원자 실행. 매진·중복은 Redis에서 끝나고 DB에는 당첨 1,000건만 기록. DB 실패 시 <code>SREM</code>으로 되돌림.</div>
+    <div class="k">결과</div><div class="v">v2·v3 모두 <span class="hl">정확히 1,000장, 중복 0</span>. TPS 722 → <b>1,996</b>, 2만 명 기준 1,416 → <b>5,783</b> (p95 448 → 96.7ms).</div>
+    <div class="k">대가</div><div class="v">Redis와 DB 이중 기록. 그 사이 앱이 죽으면 어긋날 수 있어 대사 배치나 큐 기반 비동기 저장이 필요.</div>
+  </div>
+
+<pre>if redis.call('SISMEMBER', KEYS[1], ARGV[1]) == 1 then return 1 end   -- 이미 받음
+if redis.call('SCARD', KEYS[1]) &gt;= tonumber(ARGV[2]) then return 2 end -- 매진
+redis.call('SADD', KEYS[1], ARGV[1])
+return 0                                                                -- 발급</pre>
+
+  <div class="two" style="grid-template-columns: 0.75fr 1.25fr; align-items:start">
+    <div><img src="../../docs/images/term-coupon-v1.png" alt=""><div class="cap">v1: DB를 직접 세어 본 결과</div></div>
+    <div><img src="../../docs/images/term-coupon-v3.png" alt=""><div class="cap">v3 (2만 명, 요청 4만 건): 정확히 1,000장</div></div>
+  </div>
+  <div class="foot"><span>DealRush · 타임딜 커머스 API 성능 개선</span><span>5</span></div>
+</section>
+
+<!-- 6. 주문 -->
+<section class="page">
+  <div class="eyebrow">BOTTLENECK 4</div>
+  <h2>주문: 외부 결제 하나가 서비스 전체를 멈춤</h2>
+  <div class="fig"><img src="../../docs/images/chart-order.png" alt="주문 결과"></div>
+
+  <div class="psr">
+    <div class="k">증상</div><div class="v">주문 30건/s가 들어오면 상관없는 상품 조회까지 <b>p95 31.5초</b>, 요청 <b>3,856건 유실</b>. Hikari 대기 191, Tomcat 스레드 200/200.</div>
+    <div class="k">원인</div><div class="v"><code>@Transactional</code> 안에서 외부 PG(300~700ms) 호출 → 응답을 기다리는 동안 커넥션을 쥐고 있음. 커넥션 10개면 초당 약 20건이 한계.</div>
+    <div class="k">시도</div><div class="v">트랜잭션을 "주문 생성 → (트랜잭션 없이) PG 호출 → 결제 완료"로 분리. 그런데 <b>결과가 그대로(30.6초)</b>.</div>
+    <div class="k">원인 2</div><div class="v"><b>OSIV</b>가 요청 끝까지 영속성 컨텍스트를 열어 두고, Spring의 Hibernate 설정(<code>DELAYED_ACQUISITION_AND_HOLD</code>)상 커넥션도 그때까지 반납하지 않음.</div>
+    <div class="k">해결</div><div class="v">OSIV 끔 + PG 타임아웃(연결 1초 / 응답 2초) + 실패 시 주문 취소·재고 복구(보상 트랜잭션).</div>
+    <div class="k">결과</div><div class="v"><span class="hl">조회 p95 4.2ms, 주문 p95 693.5ms, 유실 0</span>. PG를 1~4초로 늦춰도 조회 p95 2.36ms 유지, 실패한 주문 2,404건은 전부 취소·재고 복구.</div>
+  </div>
+
+  <div class="two">
+    <div><img src="../../docs/images/panel-04-order-v1-baseline-hikari.png" alt=""><div class="cap">v1: 커넥션 10/10 사용, 대기 스레드 191</div></div>
+    <div><img src="../../docs/images/panel-15-order-v2-osiv-off-hikari.png" alt=""><div class="cap">v2 + OSIV 끔: 최대 1개 사용, 대기 0</div></div>
+  </div>
+  <div class="two">
+    <div><img src="../../docs/images/panel-04-order-v1-baseline-k6-latency.png" alt=""><div class="cap">v1 k6 응답시간: 대기열이 쌓이며 계속 증가</div></div>
+    <div><img src="../../docs/images/panel-04-order-v1-baseline-api-p95.png" alt=""><div class="cap">같은 구간 서버 지표 p95는 3~4초 (대기 시간이 빠짐)</div></div>
+  </div>
+  <div class="foot"><span>DealRush · 타임딜 커머스 API 성능 개선</span><span>6</span></div>
+</section>
+
+<!-- 7. 트러블슈팅 · 배운 점 -->
+<section class="page">
+  <div class="eyebrow">TROUBLESHOOTING</div>
+  <h2>측정하면서 부딪힌 문제</h2>
+
+  <table>
+    <tr><th style="width:30%">문제</th><th style="width:35%">원인</th><th>해결</th></tr>
+    <tr><td><b>부하가 걸리면 모니터링이 먼저 죽음</b><br><span class="muted small">주문 v1에서 Prometheus 수집 81% 실패</span></td>
+        <td>Actuator가 서비스 API와 같은 Tomcat 스레드 풀 사용. 200개가 모두 묶이자 수집 요청도 못 받음</td>
+        <td>관리 포트를 8081로 분리하고 해당 테스트 2개를 다시 측정 (첫 측정과 비슷한 결과 확인)</td></tr>
+    <tr><td><b>서버 지표와 사용자 체감이 다름</b><br><span class="muted small">서버 p95 3~4초, k6 p95 31.5초</span></td>
+        <td>서버 타이머는 작업 스레드에 배정된 뒤부터 잼. 스레드를 기다리는 시간은 빠짐</td>
+        <td>개선 여부는 k6 지표로 판단, 서버 지표는 원인 분석에만 사용</td></tr>
+    <tr><td><b>cAdvisor가 동작하지 않음</b></td>
+        <td>이 환경의 containerd 스냅샷터와 호환되지 않음</td>
+        <td>cgroup 파일을 직접 읽는 exporter를 작성 (Python 76줄)</td></tr>
+    <tr><td><b>끝난 테스트 값이 다음 그래프에 섞임</b></td>
+        <td>remote write로 들어온 마지막 값이 Prometheus 조회 범위(5분) 동안 남음</td>
+        <td>최근 15초 안에 갱신된 시계열만 그리도록 쿼리 수정 후 다시 캡처</td></tr>
+    <tr><td><b>시드 데이터 한글 깨짐</b></td>
+        <td>MySQL 클라이언트 기본 문자셋</td>
+        <td><code>--default-character-set=utf8mb4</code>로 다시 적재</td></tr>
+  </table>
+
+  <h2 style="margin-top:8mm">배운 점</h2>
+  <div class="cols">
+    <div>
+      <div class="lesson"><div class="t">측정 도구도 부하를 받는다</div><div class="d">지표 수집이 서비스와 같은 자원을 쓰면 가장 필요한 순간에 지표가 사라집니다. 관측 경로는 분리해야 합니다.</div></div>
+      <div class="lesson"><div class="t">고쳤는데 그대로라면 가정을 의심한다</div><div class="d">트랜잭션을 분리하고도 결과가 같았을 때, 코드가 아니라 프레임워크 기본값(OSIV)에서 두 번째 원인을 찾았습니다.</div></div>
+      <div class="lesson"><div class="t">인덱스로 풀 문제와 아닌 문제를 구분한다</div><div class="d">목록은 인덱스가 818ms → 0.33ms를 만들었지만, 집계는 인덱스 후에도 399ms가 남아 캐시가 답이었습니다.</div></div>
+    </div>
+    <div>
+      <div class="lesson"><div class="t">사용자 관점으로 판단한다</div><div class="d">서버 p95 3~4초를 믿었다면 문제를 과소평가했을 것입니다. 클라이언트에서 잰 값이 기준입니다.</div></div>
+      <div class="lesson"><div class="t">정합성은 직접 세어 확인한다</div><div class="d">성공 응답 수가 아니라 DB의 발급 행 수·사용자 수·중복 수를 세어 1,000장을 검증했습니다.</div></div>
+      <div class="lesson"><div class="t">모든 해결책에는 대가가 있다</div><div class="d">커서 페이징은 페이지 이동을, 캐시는 최신성을, Redis 발급은 단일 저장소의 단순함을 내줍니다.</div></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:8mm">다음 단계</h2>
+  <table>
+    <tr><th style="width:22%">대상</th><th style="width:30%">지금의 병목</th><th>다음에 해볼 것</th></tr>
+    <tr><td>상품 목록 v2</td><td>앱 CPU 1.47 / 1.5 vCPU</td><td>앱 인스턴스 수평 확장, 직렬화 비용 프로파일링</td></tr>
+    <tr><td>인기 상품 v2</td><td>Redis 왕복 + JSON 역직렬화</td><td>로컬 캐시(Caffeine)를 앞에 둔 2단 캐시</td></tr>
+    <tr><td>쿠폰 v3</td><td>Redis · DB 이중 기록</td><td>발급 이벤트를 큐로 비동기 저장, 대사 배치</td></tr>
+    <tr><td>주문 v2</td><td>PG 응답 속도</td><td>서킷 브레이커, PENDING 주문 정리 배치, 결제 멱등 키</td></tr>
+  </table>
+  <div class="foot"><span>DealRush · 타임딜 커머스 API 성능 개선</span><span>7</span></div>
+</section>
+
+</body>
+</html>
